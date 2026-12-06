@@ -28,12 +28,12 @@ A small demo uses four on-chain transactions: deploy, register one policy, then 
 
 Use Python 3.12 or newer.
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install -r requirements-dev.txt
-GENVM_VERSION=v0.6.0-rc19 python -m pytest tests/direct -q
-```
+Run these commands from the repository root:
+
+    python3 -m venv .venv
+    source .venv/bin/activate
+    python -m pip install -r requirements-dev.txt
+    GENVM_VERSION=v0.6.0-rc19 python -m pytest tests/direct -q
 
 The current Direct Mode suite has nine tests. It uses mocked web pages and model responses. The test file includes a test-only compatibility shim for the JSON mock behavior in `genlayer-test` 0.30.x with the GenVM v0.4 SDK.
 
