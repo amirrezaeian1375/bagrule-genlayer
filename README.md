@@ -1,10 +1,10 @@
 # BagRule Receipt
 
-BagRule Receipt is a small GenLayer Intelligent Contract that checks whether a declared cabin bag fits the baggage limits found on a registered airline policy page.
+BagRule Receipt is a small GenLayer Intelligent Contract that checks whether a declared cabin bag fits the limits extracted from a registered airline policy page.
 
-The model extracts the applicable limits from the policy text. The contract then compares the bag's dimensions and weight using deterministic arithmetic. Validators independently repeat the extraction and must agree on the decision-bearing limits before the result is stored.
+The model extracts the applicable baggage limits from the policy text. Contract code compares the bag's dimensions and weight with those limits. Validators independently repeat the extraction and must agree on the decision-bearing fields before the result is stored.
 
-## Flow
+## How it works
 
 1. Deploy `contracts/bagrule.py` with no constructor arguments.
 2. The deployer calls `set_policy(airline, policy_url)` once. The policy URL is then locked.
@@ -16,15 +16,15 @@ Supported bag types:
 - `CABIN_BAG`
 - `PERSONAL_ITEM`
 
-Results:
+Possible results:
 
 - `ALLOWED`: the declared bag fits the extracted limits.
-- `NOT_ALLOWED`: at least one declared measurement exceeds a limit.
-- `UNCLEAR`: the page does not establish an applicable rule, or the model's quote cannot be found in the fetched page.
+- `NOT_ALLOWED`: at least one measurement exceeds a limit.
+- `UNCLEAR`: the page does not establish an applicable rule, or the model's supporting quote is not present in the fetched page.
 
-A compact demo uses four on-chain transactions: deploy, register one policy, and evaluate two bags. Actual transaction fees depend on the selected GenLayer network and its current fee rules.
+A small demo uses four on-chain transactions: deploy, register one policy, then evaluate two bags. Actual transaction fees depend on the selected GenLayer network and its current fee rules.
 
-## Local tests
+## Local development and tests
 
 Use Python 3.12 or newer.
 
