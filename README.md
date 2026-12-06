@@ -2,7 +2,7 @@
 
 BagRule Receipt is a GenLayer Intelligent Contract that checks whether a declared cabin bag fits baggage limits extracted from an airline policy page.
 
-The contract uses a nondeterministic path to retrieve and interpret the policy page. Contract code then compares the extracted limits with the submitted bag dimensions and weight. Validators independently review the decision-bearing fields before a receipt is stored.
+The contract uses a nondeterministic path to retrieve and interpret the policy page. Contract code compares the extracted limits with the submitted bag dimensions and weight. Validators independently review the decision-bearing fields before a receipt is stored.
 
 ## How it works
 
@@ -31,9 +31,9 @@ Use Python 3.12 or newer. Run these commands from the repository root:
     python -m pip install -r requirements-dev.txt
     GENVM_VERSION=v0.6.0-rc19 python -m pytest tests/direct -q
 
-The Direct Mode tests use mocked web pages and model responses. They exercise contract logic locally; they do not prove live web access or real validator consensus.
+The Direct Mode suite contains twelve tests. It uses mocked web pages and model responses. These tests exercise contract logic locally; they do not prove live web access or real validator consensus.
 
-The AST checks in `genvm-lint check contracts/bagrule.py` passed during development. Full SDK validation did not complete because the linter could not find the GenVM v0.4 runner in the archive format it expected.
+The AST checks in `genvm-lint check contracts/bagrule.py` passed. Full SDK validation did not complete because the linter could not find the GenVM v0.4 runner in the archive format it expected.
 
 ## Limits
 
@@ -41,3 +41,4 @@ The AST checks in `genvm-lint check contracts/bagrule.py` passed during developm
 - The contract stores the policy URL and a supporting quote, not a full policy snapshot or page digest. The page may change after an evaluation.
 - The extraction prompt expects dimensions in whole centimetres and policy weight limits in whole kilograms. Complex exceptions may return `UNCLEAR`.
 - A result applies only to the submitted bag and the policy content available during evaluation. It is not a boarding guarantee, an airline decision, or legal advice.
+- The current Studio deployment and transaction results are recorded separately in `EVIDENCE.md`.
