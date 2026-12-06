@@ -44,7 +44,10 @@ def deploy_with_policy(direct_vm, direct_deploy, direct_alice):
 
 def mock_extraction(direct_vm, limits):
     page = "Cabin bag maximum dimensions are 55 x 40 x 23 cm and maximum weight is 8 kg."
-    direct_vm.mock_web(r".*airline[.]example/baggage.*", {"status": 200, "body": page})
+    direct_vm.mock_web(
+        r".*airline[.]example/baggage.*",
+        {"status": 200, "body": page},
+    )
     direct_vm.mock_llm(
         r".*You extract carry-on baggage rules.*",
         json.dumps({
@@ -84,6 +87,50 @@ def test_validator_rejects_different_limits(direct_vm, direct_deploy, direct_ali
     direct_vm.clear_mocks()
     mock_extraction(direct_vm, (54, 40, 23, 8))
     assert direct_vm.run_validator() is False
+
+
+def test_web_render_exception_returns_unclear(direct_vm, direct_deploy, direct_alice):
+    contract = deploy_with_policy(direct_vm, direct_deploy, direct_alice)
+    direct_vm._strict_mock_mode = True
+    result_id = contract.evaluate_bag("CABIN_BAG", "Economy", 50, 35, 20, 7000)
+    record = json.loads(contract.get_result(result_id))
+    assert record["verdict"] == "UNCLEAR"
+    assert direct_vm.run_validator() is True
+
+
+def test_llm_exception_returns_unclear(direct_vm, direct_deploy, direct_alice):
+    contract = deploy_with_policy(direct_vm, direct_deploy, direct_alice)
+    direct_vm.mock_web(
+        r".*airline[.]example/baggage.*",
+        {
+            "status": 200,
+            "body": "Cabin bag maximum dimensions are 55 x 40 x 23 cm and maximum weight is 8 kg.",
+        },
+    )
+    direct_vm._strict_mock_mode = True
+    result_id = contract.evaluate_bag("CABIN_BAG", "Economy", 50, 35, 20, 7000)
+    assert json.loads(contract.get_result(result_id))["verdict"] == "UNCLEAR"
+    assert direct_vm.run_validator() is True
+
+
+def test_empty_policy_page_returns_unclear_without_llm(
+    direct_vm, direct_deploy, direct_alice
+):
+    contract = deploy_with_policy(direct_vm, direct_deploy, direct_alice)
+    direct_vm.mock_web(
+        r".*airline[.]example/baggage.*",
+        {"status": 200, "body": ""},
+    )
+    result_id = contract.evaluate_bag("CABIN_BAG", "Economy", 50, 35, 20, 7000)
+    record = json.loads(contract.get_result(result_id))
+    assert record["verdict"] == "UNCLEAR"
+    assert record["published_limits"] == {
+        "height_cm": 0,
+        "width_cm": 0,
+        "depth_cm": 0,
+        "weight_kg": 0,
+    }
+    assert direct_vm.run_validator() is True
 
 
 def test_fabricated_quote_fails_closed(direct_vm, direct_deploy, direct_alice):
